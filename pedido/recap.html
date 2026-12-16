@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3E472B">
+<meta property="og:title" content="Seu 2026 com a Sabores da Ana">
+<meta property="og:description" content="Uma retrospectiva feita para você. Toque para abrir.">
+<title>Seu 2026 com a Sabores da Ana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--oliva:#3E472B;--tinta:#262C19;--laranja:#F08A45;--tomate:#A33A22;--abobora:#F3BC55;--creme:#FFF4DF}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--tinta);font-family:"Nunito Sans",system-ui,sans-serif;color:var(--creme);overflow:hidden}
+button,a{font:inherit;color:inherit}
+#app{position:relative;height:100vh;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;display:flex;flex-direction:column;
+  background:var(--bg,var(--oliva));color:var(--fg,var(--creme));transition:background-color .45s,color .45s;
+  padding:calc(14px + env(safe-area-inset-top)) 26px calc(18px + env(safe-area-inset-bottom));touch-action:manipulation}
+#barra{display:flex;gap:5px;flex:none}
+#barra i{flex:1;height:4px;border-radius:2px;background:currentColor;opacity:.28}
+#barra i.on{opacity:1}
+#tela{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:14px 0;position:relative;outline:none}
+h1,h2{font-family:Lora,Georgia,serif;font-weight:700;line-height:1.1;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:break-word}
+h1{font-size:clamp(36px,11.4vw,54px)}
+h2{font-size:clamp(27px,7.8vw,37px)}
+p{font-size:clamp(17px,4.6vw,20px);line-height:1.45;margin-top:14px;max-width:34ch;text-wrap:pretty}
+.num{font-family:Lora,Georgia,serif;font-weight:700;font-size:clamp(104px,34vw,164px);line-height:.95;letter-spacing:-.05em;font-variant-numeric:lining-nums tabular-nums;margin-left:-.03em}
+.num.longo{font-size:clamp(78px,24vw,118px)}
+.marca{font-family:Lora,Georgia,serif;font-size:19px;font-weight:500;margin:0 0 18px}
+ol{list-style:none;padding:0;margin-top:20px;display:flex;flex-direction:column}
+ol li{display:flex;align-items:baseline;gap:14px;padding:9px 0}
+ol li b{font-family:Lora,Georgia,serif;flex:1;line-height:1.12;min-width:0}
+ol li span{font-weight:700;font-size:17px;white-space:nowrap}
+ol li.p1 b{font-size:clamp(31px,9vw,43px)}
+ol li.p2 b{font-size:clamp(22px,6vw,28px)}
+ol li.p3 b{font-size:clamp(19px,5vw,23px)}
+ol.suspense li{animation:surge .5s both}
+ol.suspense li.p3{animation-delay:.35s}ol.suspense li.p2{animation-delay:1.15s}ol.suspense li.p1{animation-delay:2.1s}
+@keyframes surge{from{opacity:0;transform:translateY(14px)}}
+#bandeja{flex:none;width:100%;height:min(33vh,270px);pointer-events:none}
+#bandeja svg{width:100%;height:100%;overflow:visible}
+.comida{opacity:0;transform:translateY(-70px);transition:transform .6s cubic-bezier(.3,1.35,.5,1),opacity .25s}
+.comida.on{opacity:1;transform:none}
+#toque{position:absolute;inset:0;z-index:2}
+#toque button{position:absolute;top:0;bottom:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ant{left:0;width:30%}#prox{right:0;width:70%}
+#toque button:focus-visible{outline:3px solid currentColor;outline-offset:-8px;border-radius:14px}
+.dica{font-size:16px;font-weight:700;margin-top:26px}
+/* final: tampa com etiqueta */
+#fim{position:relative;z-index:3}
+.tampa{background:#DADCD2;border-radius:30px;padding:17px;box-shadow:inset 0 0 0 3px #B9BCAE,inset 0 0 0 12px #DADCD2,inset 0 0 0 14px #C4C7BA;color:var(--tinta)}
+.etiqueta{background:#fff;border-radius:5px;padding:18px 19px 16px}
+.etiqueta .marca{color:var(--tomate);margin:0 0 4px;font-weight:700;font-size:17px}
+.etiqueta h2{font-size:clamp(25px,7.2vw,33px)}
+.etiqueta dl{margin-top:12px;border-top:2px solid var(--tinta)}
+.etiqueta dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #D5D7CB;font-size:15.5px;line-height:1.3}
+.etiqueta dd{font-weight:800;text-align:right}
+.recado{margin-top:14px;font-family:Lora,Georgia,serif;font-size:17px}
+.acoes{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.acoes>*{display:block;width:100%;text-align:center;border-radius:12px;padding:14px;font-weight:800;font-size:17px;text-decoration:none;cursor:pointer;border:2px solid var(--creme);background:none;color:var(--creme)}
+.acoes .forte{background:var(--laranja);border-color:var(--laranja);color:var(--tinta)}
+.acoes .leve{border:0;padding:6px;font-size:16px}
+.acoes>*:focus-visible,#demo button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.aviso{margin-top:8px;font-size:15px;min-height:0}
+#demo{position:fixed;z-index:9;right:10px;bottom:10px;display:flex;gap:6px;background:#fff;color:#222;padding:6px;border-radius:10px;font-size:13px;align-items:center}
+#demo button{border:0;border-radius:6px;padding:6px 9px;background:#e8e8e0;cursor:pointer}
+@media(max-height:680px){#bandeja{height:26vh}.num{font-size:100px}.num.longo{font-size:78px}p{margin-top:9px}.etiqueta{padding:12px 15px}.etiqueta dl div{padding:5px 0}.acoes{margin-top:12px;gap:8px}.acoes>*{padding:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+  <div id="barra" aria-hidden="true"></div>
+  <section id="tela" tabindex="-1" aria-live="polite"><p>Abrindo sua retrospectiva…</p></section>
+  <div id="bandeja" aria-hidden="true"></div>
+  <nav id="toque" hidden><button id="ant" aria-label="Tela anterior"></button><button id="prox" aria-label="Próxima tela"></button></nav>
+</main>
+<script>
+'use strict';
+/* ---------- configuração ---------- */
+const SUPABASE_URL='https://jaytdbwaoduefrbragsw.supabase.co';
+// chave pública (anon), a mesma que o ERP e o site já usam no navegador
+const SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpheXRkYndhb2R1ZWZyYnJhZ3N3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMTMwNjgsImV4cCI6MjA5ODU4OTA2OH0.3TBjN82_7bqYRiiuU2b6yNJS1xfJyGtD6bEh7q89kwY';
+const SITE_PEDIDOS='https://pedido.saboresdaanairati.com.br/';
+
+/* ---------- exemplos fictícios (só fora do site oficial) ---------- */
+const EXEMPLO={tipo:'cliente',nome:'Marina Exemplo',plural:false,pedidos:22,marmitas:164,sob_medida:58,pratos_diferentes:14,
+  pratos:[{nome:'Carne Moída c/ Legumes',qtd:31},{nome:'Estrogonoff de Frango',qtd:24},{nome:'Lombo Assado',qtd:17}],
+  proteinas:[{nome:'Peito de Frango Grelhado',qtd:26},{nome:'Almôndega de Carne Moída',qtd:18},{nome:'Bife Acebolado',qtd:9}],
+  mes:'2026-05',mes_qtd:29,desde:'2026-02-03',top20:true,recado:null};
+const EXEMPLO_EMPRESA={tipo:'empresa',nome:'Sabores da Ana',pedidos:1234,marmitas:9876,sob_medida:2345,pratos_diferentes:38,clientes:210,
+  pratos:EXEMPLO.pratos.map((p,i)=>({nome:p.nome,qtd:[900,700,500][i]})),proteinas:EXEMPLO.proteinas,mes:'2026-11',mes_qtd:1111,desde:'2026-01-14'};
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>Number(v||0).toLocaleString('pt-BR');
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const mesNome=m=>MESES[+String(m).slice(5,7)-1]||'';
+const maiusc=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function chamar(d){ // "Ana Paula Souza" -> "Ana Paula"; casal usa os dois nomes
+  if(d.plural||d.tipo==='empresa')return d.nome;
+  const p=d.nome.trim().split(/\s+/);
+  return p[0]==='Ana'&&p.length>2?p[0]+' '+p[1]:p[0];
+}
+const numero=v=>`<div class="num ${n(v).length>3?'longo':''}" data-n="${Number(v)}">${n(v)}</div>`;
+const podio=(l,classe='')=>`<ol class="${classe}">`+l.map((p,i)=>`<li class="p${i+1}"><b>${esc(p.nome)}</b><span>${n(p.qtd)}</span></li>`).join('')+'</ol>';
+
+/* ---------- perfil: só regras sobre o jeito de pedir ---------- */
+function perfil(d){
+  const v=d.plural,pad=d.marmitas-d.sob_medida,top=d.pratos[0];
+  if(d.sob_medida/d.marmitas>=.6)return['Chef do próprio pote',`${v?'Vocês montaram':'Você montou'} ${n(d.sob_medida)} das ${n(d.marmitas)} marmitas, escolhendo o que ia em cada uma.`];
+  if(top&&pad>=10&&top.qtd/pad>=.3)return['Fiel ao favorito',`Cardápio novo aparece, mas ${esc(top.nome)} sempre volta para a lista.`];
+  if(d.marmitas/d.pedidos>=10)return['Freezer sempre cheio',`Em média, ${n(Math.round(d.marmitas/d.pedidos))} marmitas por pedido. Isso é planejamento.`];
+  if(d.pedidos>=18)return['Já é de casa',`Foram ${n(d.pedidos)} pedidos no ano. A gente já reconhece o nome na tela.`];
+  return['Prova de tudo um pouco',`${v?'Vocês passaram':'Você passou'} por ${n(d.pratos_diferentes)} pratos diferentes do nosso cardápio.`];
+}
+
+/* ---------- telas ---------- */
+const CORES={oliva:['#3E472B','#FFF4DF'],laranja:['#F08A45','#262C19'],tomate:['#A33A22','#FFF4DF'],abobora:['#F3BC55','#262C19']};
+function telasCliente(d){
+  const v=d.plural,nome=esc(chamar(d)),t=[];
+  t.push({cor:'oliva',c:0,h:`<p class="marca">Sabores da Ana</p><h1>${nome}, ${v?'o 2026 de vocês':'seu 2026'} coube numa marmita.</h1><p class="dica">Toque para encher</p>`});
+  t.push({cor:'laranja',c:1,h:`<h2>${v?'Vocês pediram':'Você pediu'}</h2>${numero(d.marmitas)}<h2>marmitas</h2><p>São ${n(d.marmitas)} refeições prontas sem ${v?'vocês precisarem':'você precisar'} ir para o fogão.</p>`});
+  t.push({cor:'abobora',c:2,h:`<h2>${maiusc(mesNome(d.mes))} foi o mês em que ${v?'o freezer de vocês':'seu freezer'} mais trabalhou</h2>${numero(d.mes_qtd)}<p>marmitas em um mês só.</p>`});
+  if(d.pratos.length){
+    const um=d.pratos.length===1;
+    t.push({cor:'tomate',c:3,h:`<h2>${um?'O prato que não saiu da lista':'Os pratos que mais voltaram'}</h2>${podio(d.pratos.slice().map((p,i)=>p),'suspense')}`});
+  }
+  if(d.sob_medida>=5&&d.proteinas.length)
+    t.push({cor:'oliva',c:d.pratos.length?4:3,h:`<h2>${n(d.sob_medida)} foram montadas do jeito ${v?'de vocês':'que você quis'}</h2><p>E estas foram as proteínas mais escolhidas:</p>${podio(d.proteinas)}`});
+  const[pt,px]=perfil(d);
+  t.push({cor:'laranja',c:5,h:`<h2>${v?'O perfil de vocês':'Seu perfil'} em 2026</h2><h1 style="margin-top:16px">${pt}</h1><p>${px}</p>${d.top20?`<p><b>E mais: ${v?'vocês estão':'você está'} entre os 20 clientes que mais pediram no ano.</b></p>`:''}`});
+  const fav=d.pratos[0]||d.proteinas[0];
+  t.push({cor:'oliva',fim:true,titulo:d.nome,frase:pt,linhas:[['Marmitas no ano',n(d.marmitas)],['Pedidos',n(d.pedidos)],
+    ...(fav?[[d.pratos[0]?'Prato favorito':'Proteína favorita',fav.nome]]:[]),['Mês campeão',maiusc(mesNome(d.mes))]],
+    recado:d.recado||(v?'Obrigado por deixarem a gente fazer parte da rotina de vocês. Que venha 2027!':'Obrigado por deixar a gente fazer parte da sua rotina. Que venha 2027!')});
+  return t;
+}
+function telasEmpresa(d){
+  const t=[];
+  t.push({cor:'oliva',c:0,h:`<p class="marca">Sabores da Ana</p><h1>Nosso 2026 coube numa marmita.</h1><p class="dica">Toque para encher</p>`});
+  t.push({cor:'laranja',c:1,h:`<h2>Saíram da nossa cozinha</h2>${numero(d.marmitas)}<h2>marmitas</h2><p>Em ${n(d.pedidos)} pedidos, feitos por duas pessoas.</p>`});
+  t.push({cor:'abobora',c:2,h:`<h2>Elas chegaram à mesa de</h2>${numero(d.clientes)}<h2>clientes</h2><p>De Irati e região.</p>`});
+  t.push({cor:'tomate',c:3,h:`<h2>Os pratos campeões do ano</h2>${podio(d.pratos,'suspense')}`});
+  if(d.sob_medida>0)t.push({cor:'oliva',c:4,h:`<h2>Marmitas montadas do jeito de cada um</h2>${numero(d.sob_medida)}<p>${d.proteinas[0]?`A proteína mais escolhida foi ${esc(d.proteinas[0].nome)}.`:''}</p>`});
+  t.push({cor:'laranja',c:5,h:`<h2>Nosso recorde foi em</h2><h1 style="margin-top:12px">${maiusc(mesNome(d.mes))}</h1><p>${n(d.mes_qtd)} marmitas em um mês só.</p>`});
+  t.push({cor:'oliva',fim:true,titulo:'O ano da Sabores da Ana',frase:'Feito por duas pessoas e muita panela',linhas:[['Marmitas',n(d.marmitas)],['Clientes',n(d.clientes)],['Prato campeão',d.pratos[0]?.nome||''],['Mês recorde',maiusc(mesNome(d.mes))]],
+    recado:d.recado||'Obrigado a cada cliente que abriu espaço no freezer para a gente. Que venha 2027!'});
+  return t;
+}
+
+/* ---------- marmita ilustrada ---------- */
+function bandejaSVG(){
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647; // sorteio fixo: mesmo desenho sempre
+  const rep=(q,f)=>Array.from({length:q},(_,i)=>f(i)).join('');
+  const arroz=rep(150,()=>{const x=38+r()*118,y=40+r()*78;return`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5.4" ry="2.2" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${r()>.45?'#FFFDF5':'#EFE7D0'}"/>`});
+  const feijao=rep(62,()=>{const x=40+r()*114,y=139+r()*45;return`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6.6" ry="4.6" transform="rotate(${(r()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${r()>.5?'#4A2419':'#63311F'}"/>`});
+  const broc=(x,y)=>`<path d="M${x-5} ${y+8}l2 17h7l2-17z" fill="#9DB668"/>`+[[-11,2],[0,-7],[11,2],[-4,7],[6,7]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="9" fill="${b<0?'#5E8C3A':'#4C7730'}"/>`).join('');
+  const cen=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="#EE7B22"/><circle cx="${x}" cy="${y}" r="5" fill="#F7A04F"/>`;
+  const carne=`<path d="M196 150c14-24 52-22 78-16 30 6 52-6 66 12 10 14-2 34-24 38-30 6-62 2-88 2-24 0-42-14-32-36z" fill="#7B3A20"/><path d="M204 146c16-16 46-13 70-8 28 6 46-4 58 9" fill="none" stroke="#A55A34" stroke-width="7" stroke-linecap="round"/>`+
+    rep(5,i=>`<path d="M${222+i*23} ${150+(i%2)*4}l-10 26" stroke="#4E2212" stroke-width="5" stroke-linecap="round"/>`);
+  // quem só pede pratos sem carne recebe almôndegas de lentilha no lugar do bife
+  const veg=dados&&dados.pratos.length&&dados.pratos.every(p=>/soja|lentilha|gr[ãa]o|berinjela/i.test(p.nome));
+  const almond=[[214,158],[250,150],[288,162],[326,152]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="18" fill="#9A6A2E"/><circle cx="${x-5}" cy="${y-5}" r="8" fill="#B98743"/>`).join('');
+  const cebola=rep(4,i=>`<ellipse cx="${226+i*29}" cy="${157+(i%2)*10}" rx="13" ry="7" fill="none" stroke="#F6E3B8" stroke-width="4" transform="rotate(${i*35} ${226+i*29} ${157+(i%2)*10})"/>`);
+  const salsa=rep(34,()=>`<circle cx="${(44+r()*300).toFixed(0)}" cy="${(38+r()*148).toFixed(0)}" r="2.7" fill="#7FB043"/>`);
+  return`<svg viewBox="0 0 390 226" preserveAspectRatio="xMidYMax meet">
+    <rect x="4" y="6" width="382" height="216" rx="38" fill="#C9CCBE"/><rect x="12" y="13" width="366" height="202" rx="32" fill="#F4F4EC"/>
+    <rect x="26" y="27" width="142" height="172" rx="20" fill="#DADCD0"/><rect x="180" y="27" width="184" height="84" rx="20" fill="#DADCD0"/><rect x="180" y="121" width="184" height="78" rx="20" fill="#DADCD0"/>
+    <g class="comida" data-c="1">${arroz}${feijao}</g>
+    <g class="comida" data-c="2">${broc(212,62)}${broc(258,54)}${broc(304,66)}${cen(236,92)}${cen(282,90)}${cen(336,82)}${cen(334,50)}</g>
+    <g class="comida" data-c="3">${veg?almond:carne}</g><g class="comida" data-c="4">${cebola}</g><g class="comida" data-c="5">${salsa}</g></svg>`;
+}
+
+/* ---------- navegação ---------- */
+let dados,telas=[],i=0,tmr;
+function contar(){
+  const el=$('#tela .num');if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const alvo=+el.dataset.n,t0=performance.now(),dur=900;cancelAnimationFrame(tmr);
+  (function q(t){const k=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-k,3);el.textContent=n(Math.round(alvo*e));if(k<1)tmr=requestAnimationFrame(q)})(t0);
+}
+function mostrar(k){
+  if(k<0||k>=telas.length)return;i=k;const t=telas[i],[bg,fg]=CORES[t.cor];
+  $('#app').style.setProperty('--bg',bg);$('#app').style.setProperty('--fg',fg);
+  document.querySelector('meta[name=theme-color]').content=bg;
+  $('#barra').innerHTML=telas.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('');
+  $('#toque').hidden=!!t.fim;$('#bandeja').hidden=!!t.fim;$('#bandeja').style.display=t.fim?'none':'';
+  if(t.fim){
+    $('#tela').innerHTML=`<div id="fim"><div class="tampa"><div class="etiqueta"><p class="marca">Sabores da Ana, 2026</p><h2>${esc(t.titulo)}</h2><dl>${t.linhas.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div></div>
+      <p class="recado">${esc(t.recado)}</p><div class="acoes"><button class="forte" id="comp">Compartilhar</button><a href="${SITE_PEDIDOS}" target="_blank" rel="noopener">Fazer um pedido</a><button class="leve" id="dnv">Ver de novo</button></div><p class="aviso" id="aviso" role="status"></p></div>`;
+    $('#comp').onclick=compartilhar;$('#dnv').onclick=()=>mostrar(0);
+  }else{
+    $('#tela').innerHTML=t.h;
+    document.querySelectorAll('.comida').forEach(g=>g.classList.toggle('on',+g.dataset.c<=t.c));
+    contar();
+  }
+}
+$('#prox').onclick=()=>mostrar(i+1);$('#ant').onclick=()=>mostrar(i-1);
+addEventListener('keydown',e=>{if(!telas.length)return;if(e.key==='ArrowRight')mostrar(i+1);if(e.key==='ArrowLeft')mostrar(i-1)});
+
+/* ---------- imagem 1080x1920 para stories ---------- */
+async function cartao(){
+  const t=telas[telas.length-1],c=document.createElement('canvas'),x=c.getContext('2d');c.width=1080;c.height=1920;
+  try{await Promise.all([document.fonts.load('700 80px Lora'),document.fonts.load('800 40px "Nunito Sans"')])}catch(e){}
+  const serif=(p,w=700)=>`${w} ${p}px Lora, Georgia, serif`,sans=(p,w=700)=>`${w} ${p}px "Nunito Sans", sans-serif`;
+  const linhas=(txt,larg)=>{const o=[];let l='';for(const w of txt.split(' ')){const k=l?l+' '+w:w;if(x.measureText(k).width>larg&&l){o.push(l);l=w}else l=k}o.push(l);return o};
+  const caixa=(a,b,w,h,r,cor)=>{x.fillStyle=cor;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
+  x.fillStyle='#3E472B';x.fillRect(0,0,1080,1920);x.textBaseline='alphabetic';
+  x.fillStyle='#FFF4DF';x.font=serif(88);let y=250;
+  for(const l of linhas(t.frase,920)){x.fillText(l,80,y);y+=100}
+  // etiqueta: altura conforme o conteúdo
+  x.font=serif(76);const tit=linhas(t.titulo,730);
+  x.font=sans(38,800);const vals=t.linhas.map(([,b])=>linhas(b,420));
+  const hLin=vals.map(v=>44+v.length*46),hEt=130+tit.length*86+40+hLin.reduce((a,b)=>a+b,0)+24;
+  const y0=y+20;caixa(60,y0,960,hEt+110,80,'#B9BCAE');caixa(68,y0+8,944,hEt+94,72,'#DADCD2');caixa(115,y0+55,850,hEt,10,'#fff');
+  let yy=y0+55+82;x.fillStyle='#A33A22';x.font=serif(42);x.fillText('Sabores da Ana, 2026',175,yy);yy+=90;
+  x.fillStyle='#262C19';x.font=serif(76);for(const l of tit){x.fillText(l,175,yy);yy+=86}
+  yy-=36;x.fillRect(175,yy,730,5);
+  t.linhas.forEach(([a],k)=>{x.font=sans(38,400);x.textAlign='left';x.fillStyle='#262C19';x.fillText(a,175,yy+62);x.font=sans(38,800);x.textAlign='right';vals[k].forEach((l,m)=>x.fillText(l,905,yy+62+m*46));yy+=hLin[k];if(k<t.linhas.length-1){x.fillStyle='#D5D7CB';x.fillRect(175,yy,730,2)}});
+  x.textAlign='left';
+  // marmita cheia
+  const svg=bandejaSVG().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="960" height="556" ');
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+  const fim=y0+hEt+110,alt=Math.min(556,1740-fim-40);if(alt>180){const w=alt*960/556;x.drawImage(img,(1080-w)/2,fim+40,w,alt)}
+  x.fillStyle='#FFF4DF';x.font=sans(40,700);x.textAlign='center';x.fillText('saboresdaanairati.com.br',540,1830);
+  return new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+async function compartilhar(){
+  const b=$('#comp'),av=$('#aviso');b.disabled=true;av.textContent='';
+  try{
+    const f=new File([await cartao()],'meu-2026-sabores-da-ana.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();av.textContent='Imagem salva. Agora é só postar.'}
+  }catch(e){if(e.name!=='AbortError')av.textContent='Não deu para gerar a imagem. Um print desta tela também funciona.'}
+  b.disabled=false;
+}
+
+/* ---------- carregar ---------- */
+function erro(titulo,txt){$('#tela').innerHTML=`<h2>${titulo}</h2><p>${txt}</p>`}
+function abrir(d){dados=d;for(const k of['pedidos','marmitas','sob_medida','mes_qtd','pratos_diferentes','clientes'])d[k]=Number(d[k]||0);
+  d.pratos=d.pratos||[];d.proteinas=d.proteinas||[];$('#bandeja').innerHTML=bandejaSVG();telas=d.tipo==='empresa'?telasEmpresa(d):telasCliente(d);mostrar(0)}
+async function iniciar(){
+  const token=location.hash.slice(1),oficial=/(^|\.)saboresdaanairati\.com\.br$/.test(location.hostname);
+  if(!/^[0-9a-f]{24}$/.test(token)){
+    if(oficial)return erro('Este link está incompleto','Abra de novo pela mensagem que a Sabores da Ana enviou no WhatsApp.');
+    const div=document.createElement('div');div.id='demo';div.innerHTML='Exemplo: <button>Cliente</button><button>Empresa</button>';document.body.append(div);
+    const[a,b]=div.querySelectorAll('button');a.onclick=()=>abrir({...EXEMPLO});b.onclick=()=>abrir({...EXEMPLO_EMPRESA});
+    return abrir({...EXEMPLO});
+  }
+  try{
+    const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/recap_publico',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON,Authorization:'Bearer '+SUPABASE_ANON},body:JSON.stringify({p_token:token})});
+    if(!r.ok)throw new Error(r.status);const d=await r.json();
+    if(!d)return erro('Não encontramos esta retrospectiva','Confira se o link está igual ao da mensagem no WhatsApp.');
+    abrir(d);
+  }catch(e){erro('A página não carregou','Verifique sua internet e abra o link de novo.')}
+}
+iniciar();
+</script>
+</body>
+</html>

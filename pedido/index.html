@@ -1041,7 +1041,7 @@ const BLACK_FRIDAY_ATIVO=false;
 /* ===== Destaque de categoria nova (temporário) =====
    Mostra uma etiqueta "Novo" na pill da categoria, pra chamar atenção pra um lançamento recente.
    Pra tirar o destaque depois que não for mais novidade: esvazia a lista (deixa []) e dá git push. */
-const CATEGORIAS_NOVAS=['porcoes','lanches']; // nomes já sem acento (comparados via normNome)
+const CATEGORIAS_NOVAS=['porcoes','lanche']; // trechos (sem acento) comparados por substring — funciona mesmo se o nome da categoria mudar (ex: "Para Seu Lanche")
 const COMBOS_BF=[
   {tipo:'10',unidades:10,carne:5,frango:5,preco:160},
   {tipo:'15',unidades:15,carne:7,frango:8,preco:225},
@@ -1759,6 +1759,13 @@ function iconeCategoria(cat){
   if(/gourmet|especia|premium/.test(t))return 'estrela';
   return 'prato';
 }
+/* Frase de destaque abaixo do título da seção — por categoria (casa por palavra-chave, igual iconeCategoria).
+   Pra tirar/alterar depois: edita o texto ou apaga a linha. */
+function taglineCategoria(cat){
+  const t=normNome(cat);
+  if(/lanche/.test(t))return 'Leve pronto pra aquele lanche entre o almoço e a janta 🍽️';
+  return '';
+}
 /* Favoritos (coração no card): fica salvo só no navegador do cliente. */
 const FAV_KEY='pedido_favoritos_v1';
 let favoritos=new Set((()=>{ try{ return JSON.parse(localStorage.getItem(FAV_KEY)||'[]'); }catch(e){ return []; } })());
@@ -1896,7 +1903,7 @@ function renderCardapio(){
   const labelDestaque=BLACK_FRIDAY_ATIVO?'Combos Black Friday':'Queridinhos';
   const primeira=temDestaque?'queridinhos':(categorias[0]?slug(categorias[0]):'');
   const ativa=ativaAnt&&(ativaAnt==='queridinhos'?temDestaque:categorias.some(c=>slug(c)===ativaAnt))?ativaAnt:primeira;
-  const ehCategoriaNova=cat=>CATEGORIAS_NOVAS.includes(normNome(cat));
+  const ehCategoriaNova=cat=>{ const t=normNome(cat); return CATEGORIAS_NOVAS.some(k=>t.includes(k)); };
   const pill=(id,ico,label,nova)=>`<button class="catpill${id===ativa?' active':''}" data-cat="${id}" onclick="irParaCategoria('${id}')">${nova?'<span class="cat-badge">Novo</span>':''}${ico}${esc(label)}</button>`;
   $('#catnav').innerHTML=(temDestaque?pill('queridinhos',svgIcone('heart'),labelDestaque):'')
     +categorias.map(cat=>pill(slug(cat),svgIcone(iconeCategoria(cat)),capitalizar(cat),ehCategoriaNova(cat))).join('');
@@ -1911,7 +1918,9 @@ function renderCardapio(){
       :'');
   const categoriasHtml=categorias.map(cat=>{
     const itens=porCategoria[cat].map(it=>cardHtml(it)).join('');
-    return `<h2 class="cat-h" id="cat-${slug(cat)}">${svgIcone(iconeCategoria(cat))}${esc(capitalizar(cat))}</h2><div class="pgrid">${itens}</div>`;
+    const tagline=taglineCategoria(cat);
+    const taglineHtml=tagline?`<p class="subtle" style="font-family:var(--font-menu);font-size:13.5px;color:var(--muted);margin:-6px 0 16px">${esc(tagline)}</p>`:'';
+    return `<h2 class="cat-h" id="cat-${slug(cat)}">${svgIcone(iconeCategoria(cat))}${esc(capitalizar(cat))}</h2>${taglineHtml}<div class="pgrid">${itens}</div>`;
   }).join('');
   $('#cardapio').innerHTML=destaquesHtml+categoriasHtml;
   const track=$('#dest-track');

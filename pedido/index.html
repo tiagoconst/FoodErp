@@ -786,6 +786,39 @@ h1,h2,h3{font-family:var(--serif)}
   </div>
 </div>
 
+<div class="sobre-overlay" id="recesso-overlay" onclick="if(event.target===this)fecharAvisoRecesso()">
+  <button class="sobre-close" onclick="fecharAvisoRecesso()">✕</button>
+  <div class="legal-card">
+    <div class="legal-head">
+      <h2>🎄 Estamos em recesso de fim de ano</h2>
+      <div class="muted">Voltamos a produzir e entregar no dia 11/01</div>
+    </div>
+    <div class="legal-body">
+      <p>Até o dia <b>11/01</b> a nossa cozinha fica de recesso — não vamos preparar nem entregar marmitas nesse período.</p>
+      <p>Mas pode fazer seu pedido numa boa: ele fica registrado certinho e entra na nossa fila de produção assim que voltarmos.</p>
+      <p>Obrigado pela paciência, e boas festas! 💚</p>
+    </div>
+    <div style="padding:0 32px 28px"><button class="btn" style="width:100%" onclick="fecharAvisoRecesso()">Entendi, quero fazer meu pedido</button></div>
+  </div>
+</div>
+
+<div class="sobre-overlay" id="recesso-confirma-overlay" onclick="if(event.target===this)fecharRecessoConfirma()">
+  <button class="sobre-close" onclick="fecharRecessoConfirma()">✕</button>
+  <div class="legal-card">
+    <div class="legal-head">
+      <h2>🎄 Antes de confirmar...</h2>
+      <div class="muted">Lembrete do recesso de fim de ano</div>
+    </div>
+    <div class="legal-body">
+      <p>Só lembrando: estamos de recesso até o dia <b>11/01</b> — seu pedido fica registrado certinho, mas só vamos preparar e entregar a partir dessa data.</p>
+    </div>
+    <div style="padding:0 32px 28px;display:flex;flex-direction:column;gap:10px">
+      <button class="btn" style="width:100%" onclick="continuarApesarDoRecesso()">Confirmar pedido mesmo assim</button>
+      <button class="btn" style="width:100%;background:var(--soft);color:var(--ink);border:1.5px solid var(--line)" onclick="fecharRecessoConfirma()">Voltar</button>
+    </div>
+  </div>
+</div>
+
 <div class="sobre-overlay" id="combos-overlay" onclick="if(event.target===this)fecharCombos()">
   <button class="sobre-close" onclick="fecharCombos()">✕</button>
   <div class="legal-card">
@@ -1095,6 +1128,42 @@ function mostrarAvisoDescontoSeNecessario(){
   // não interrompe se já tiver outro popup/overlay aberto na tela (ex.: acompanhamento de pedido)
   if(document.querySelector('.sobre-overlay.open'))return;
   abrirAvisoDesconto();
+}
+/* ==== Recesso de fim de ano ====
+   Enquanto RECESSO_ATIVO for true: (1) mostra um aviso assim que o cliente entra no site, e
+   (2) repete o aviso na hora de confirmar o pedido (botão "Pagar agora"/"Pagar na entrega"), com
+   opção de confirmar mesmo assim ou voltar. O site continua recebendo pedidos normalmente — não
+   bloqueia nada, é só avisar pra ninguém ser pego de surpresa.
+   Pra desligar quando o recesso acabar: só trocar RECESSO_ATIVO pra false. */
+const RECESSO_ATIVO=true;
+function abrirAvisoRecesso(){ $('#recesso-overlay').classList.add('open'); document.body.style.overflow='hidden'; }
+function fecharAvisoRecesso(){
+  $('#recesso-overlay').classList.remove('open'); document.body.style.overflow='';
+  try{ sessionStorage.setItem('aviso_recesso_visto_v1','1'); }catch(e){}
+}
+function mostrarAvisoRecessoSeNecessario(){
+  if(!RECESSO_ATIVO)return;
+  let ja='';
+  try{ ja=sessionStorage.getItem('aviso_recesso_visto_v1')||''; }catch(e){}
+  if(ja)return;
+  if(document.querySelector('.sobre-overlay.open'))return;
+  abrirAvisoRecesso();
+}
+let _recessoFormaPendente=null;
+function confirmarEnvioRecesso(forma){
+  if(!RECESSO_ATIVO){ enviarPedido(forma); return; }
+  _recessoFormaPendente=forma;
+  $('#recesso-confirma-overlay').classList.add('open'); document.body.style.overflow='hidden';
+}
+function fecharRecessoConfirma(){
+  $('#recesso-confirma-overlay').classList.remove('open'); document.body.style.overflow='';
+  _recessoFormaPendente=null;
+}
+function continuarApesarDoRecesso(){
+  const forma=_recessoFormaPendente;
+  $('#recesso-confirma-overlay').classList.remove('open'); document.body.style.overflow='';
+  _recessoFormaPendente=null;
+  if(forma)enviarPedido(forma);
 }
 function abrirSobre(){ $('#sobre-overlay').classList.add('open'); document.body.style.overflow='hidden'; }
 function fecharSobre(){ $('#sobre-overlay').classList.remove('open'); document.body.style.overflow=''; }
@@ -2149,8 +2218,8 @@ function renderCarrinho(){
     <div class="field"><label>Observação (opcional)</label><textarea id="ck-obs" placeholder="ex.: sem cebola, retirar às 12h">${esc(ckObs??'')}</textarea></div>
     <div id="ck-err" class="err" style="display:none"></div>
     <div class="field"><label>Como você quer pagar? *</label></div>
-    <button class="btn" id="ck-btn-online" style="margin-top:8px" onclick="enviarPedido('online')">💳 Pagar agora</button>
-    <button class="btn" id="ck-btn-entrega" style="margin-top:10px;background:var(--soft);color:var(--ink);border:1.5px solid var(--line)" onclick="enviarPedido('entrega')">💵 Pagar na entrega/retirada</button>`;
+    <button class="btn" id="ck-btn-online" style="margin-top:8px" onclick="confirmarEnvioRecesso('online')">💳 Pagar agora</button>
+    <button class="btn" id="ck-btn-entrega" style="margin-top:10px;background:var(--soft);color:var(--ink);border:1.5px solid var(--line)" onclick="confirmarEnvioRecesso('entrega')">💵 Pagar na entrega/retirada</button>`;
 }
 async function aplicarCupom(){
   salvarRascunhoCk();
@@ -2456,7 +2525,7 @@ function verificarPaginaDireta(){
   if(caminho==='/privacidade'||p.get('pagina')==='privacidade')abrirPrivacidade();
 }
 
-carregarCardapio().then(verificarRetornoPagamento).then(mostrarAvisoDescontoSeNecessario);
+carregarCardapio().then(verificarRetornoPagamento).then(mostrarAvisoRecessoSeNecessario).then(mostrarAvisoDescontoSeNecessario);
 verificarPaginaDireta();
 initAuth();
 </script>

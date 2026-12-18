@@ -222,8 +222,8 @@ function telasCarta(d){
 }
 // quem chegou há pouco: tempo de casa, favoritos, o que falta provar
 function telasChegada(d){
-  const nome=esc(chamar(d)),t=[],dia=s=>Math.floor((Date.now()-new Date(s+'T12:00:00-03:00'))/864e5),dias=Math.max(1,dia(d.desde)),meses=Math.round(dias/30.4);
-  const tempo=dias<30?`${dias} dias`:meses===1?'1 mês':`${meses} meses`,sumido=dia(d.ultimo)>30,um=d.pedidos===1,faltam=d.faltam||[];
+  const nome=esc(chamar(d)),t=[],hoje=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}),dia=s=>Math.round((new Date(hoje+'T12:00:00Z')-new Date(s.slice(0,10)+'T12:00:00Z'))/864e5),dias=Math.max(1,dia(d.desde)),meses=Math.round(dias/30.4);
+  const tempo=dias<30?`${dias} dias`:meses===1?'1 mês':`${meses} meses`,vale=temPresente(d.cupom),sumido=dia(d.ultimo)>30&&!(d.cupom&&d.cupom.usado),um=d.pedidos===1,faltam=d.faltam||[];
   t.push({cor:'abobora',c:0,peca:'porta',h:`<p class="marca">Sabores da Ana</p><h1>${nome}, você chegou faz ${tempo}.</h1><p class="dica">Toque para ver</p>`});
   t.push({cor:'laranja',c:1,h:um?`<h2>Já no primeiro pedido, você levou</h2>${numero(d.marmitas)}<h2>${d.marmitas===1?'marmita':'marmitas'}</h2>`:`<h2>De lá para cá, foram</h2>${numero(d.marmitas)}<h2>marmitas</h2><p>Em ${n(d.pedidos)} pedidos.</p>`});
   const prontos=d.pratos.length>0,lista=prontos?d.pratos:d.proteinas,repetiu=lista.length&&lista[0].qtd>1;
@@ -236,7 +236,7 @@ function telasChegada(d){
   if(faltam.length)t.push({cor:'verde',c:5,h:`<h2>${faltam.length===1?'Este é um dos campeões da casa, e você ainda não provou':'Estes são campeões da casa, e você ainda não provou'}</h2><ol class="suspense">${faltam.map((p,i)=>`<li class="p2" style="animation-delay:${.3+i*.35}s"><b>${esc(p)}</b></li>`).join('')}</ol>`});
   if(!um)t.push({cor:'oliva',fim:true,cartao:{paleta:'verde',quem:`${chamar(d)} e Sabores da Ana`,titulo:`${tempo.charAt(0).toUpperCase()+tempo.slice(1)}|de casa`,frase:`${n(d.marmitas)} marmitas depois, o freezer agradece.`,num:n(d.marmitas),rot:'marmitas',selo:'',
     etq:lista.length?[prontos?(repetiu?'Prato favorito':'Já provei'):'Proteína favorita',lista[0].nome]:null}});
-  d.recado=d.recado||(sumido?'Faz um tempinho que você não aparece, e o seu lugar no nosso freezer continua guardado. Que tal começar por um prato que você ainda não provou?':um?'Obrigado por dar uma chance à nossa comida. Tem muito prato esperando por você, e a gente vai adorar fazer o próximo.':'Obrigado por abrir a porta para a nossa comida. É muito bom ter você com a gente.');
+  d.recado=d.recado||(vale?(sumido?'Faz um tempinho que você não aparece. Para matar a saudade, separamos um presente para o seu próximo pedido.':um?'Obrigado por dar uma chance à nossa comida. Este presente é para o seu próximo pedido.':'Este presente é o nosso obrigado por ter a nossa comida na sua mesa.'):sumido?'Faz um tempinho que você não aparece, e o seu lugar no nosso freezer continua guardado. Que tal começar por um prato que você ainda não provou?':um?'Obrigado por dar uma chance à nossa comida. Tem muito prato esperando por você, e a gente vai adorar fazer o próximo.':'Obrigado por abrir a porta para a nossa comida. É muito bom ter você com a gente.');
   t.push({cor:'tomate',presente:true,cupom:d.cupom,titulo:sumido?`Sentimos sua falta, ${nome}!`:`Que bom que você chegou, ${nome}!`,texto:esc(d.recado)+(new Date()<new Date('2026-12-26T00:00:00-03:00')?' Feliz Natal!':'')});
   return t;
 }

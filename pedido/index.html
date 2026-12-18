@@ -1550,6 +1550,13 @@ async function carregarCardapio(){
   // "Classificar" é a categoria de itens ainda sem grupo de proteína definido (sem ficha técnica/preço
   // fechado) — nunca deve aparecer pro cliente, mesmo que a função do banco não filtre isso.
   cardapio=(cardRes.data||[]).filter(i=>(i.categoria||'').trim().toLowerCase()!=='classificar');
+  // Remove do carrinho qualquer item que não existe mais no cardápio (ex: produto sazonal removido,
+  // como um combo que saiu do ar). Sem isso o carrinho ficava "preso": o item some da tela (não há
+  // mais como achar o produto pra mostrar a linha/stepper) mas continua contando na quantidade e no
+  // total, sem jeito nenhum de remover pela interface.
+  let _carrinhoMudouNaLimpeza=false;
+  Object.keys(carrinho).forEach(id=>{ if(!cardapio.some(i=>i.id===id)){ delete carrinho[id]; _carrinhoMudouNaLimpeza=true; } });
+  if(_carrinhoMudouNaLimpeza)salvarCarrinho();
   USA_FLAG_ACOMP=cardapio.some(i=>'personaliza_acomp' in i);
   const naoClassificar=i=>(i.categoria||'').trim().toLowerCase()!=='classificar';
   const querid=((queridRes&&queridRes.data)||[]).filter(naoClassificar);

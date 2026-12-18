@@ -1819,13 +1819,36 @@ function cardHtml(i,tag,comDetalhes){
   </div>`;
 }
 function tagDestaque(idx){ return idx===0?'Mais pedido':(idx===1?'Queridinho':'Destaque'); }
-function rolarDestaques(dir){ const t=$('#dest-track'); if(t)t.scrollBy({left:dir*(t.clientWidth+20),behavior:'smooth'}); }
+function rolarDestaques(dir){ const t=$('#dest-track'); if(t)t.scrollBy({left:dir*(t.clientWidth+20),behavior:'smooth'}); pausarAutoDestaquesTemporario(); }
 function atualizarSetasDest(){
   const t=$('#dest-track'); if(!t)return;
   const ant=$('#dest-ant'), prox=$('#dest-prox'); if(!ant||!prox)return;
   ant.disabled=t.scrollLeft<=4;
   prox.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4;
 }
+/* Rotação automática dos "Destaques da Semana" — passa sozinho a cada poucos segundos (desktop e
+   celular), pausa se a pessoa mexer manualmente (seta, arrastar/swipe) e volta a rodar sozinho um
+   tempinho depois, sem brigar com o toque do usuário. Pausa também se a aba não estiver visível
+   (economiza bateria/dados em celular com a tela bloqueada ou em outra aba). */
+let _destAutoTimer=null, _destResumeTimer=null;
+function pararAutoDestaques(){ clearInterval(_destAutoTimer); _destAutoTimer=null; }
+function iniciarAutoDestaques(){
+  pararAutoDestaques();
+  const t=$('#dest-track'); if(!t)return;
+  if(t.scrollWidth<=t.clientWidth+4)return; // cabe tudo numa tela só — não precisa ficar passando sozinho
+  _destAutoTimer=setInterval(()=>{
+    if(document.hidden)return;
+    const noFim=t.scrollLeft+t.clientWidth>=t.scrollWidth-4;
+    if(noFim)t.scrollTo({left:0,behavior:'smooth'});
+    else rolarDestaques(1);
+  },4500);
+}
+function pausarAutoDestaquesTemporario(){
+  pararAutoDestaques();
+  clearTimeout(_destResumeTimer);
+  _destResumeTimer=setTimeout(iniciarAutoDestaques,6000);
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)pararAutoDestaques(); else iniciarAutoDestaques(); });
 function rolarCat(dir){ const n=$('#catnav'); n.scrollBy({left:dir*n.clientWidth*.7,behavior:'smooth'}); }
 function atualizarSetasCat(){
   const n=$('#catnav'), bar=$('#catbar'); if(!n||!bar)return;
@@ -1936,7 +1959,12 @@ function renderCardapio(){
   }).join('');
   $('#cardapio').innerHTML=destaquesHtml+categoriasHtml;
   const track=$('#dest-track');
-  if(track){ track.style.scrollBehavior='auto'; track.scrollLeft=scrollDest; track.style.scrollBehavior=''; track.addEventListener('scroll',atualizarSetasDest,{passive:true}); }
+  if(track){
+    track.style.scrollBehavior='auto'; track.scrollLeft=scrollDest; track.style.scrollBehavior='';
+    track.addEventListener('scroll',atualizarSetasDest,{passive:true});
+    ['pointerdown','touchstart','wheel'].forEach(ev=>track.addEventListener(ev,pausarAutoDestaquesTemporario,{passive:true}));
+    iniciarAutoDestaques();
+  }
   const nav=$('#catnav'); nav.style.scrollBehavior='auto'; nav.scrollLeft=scrollCat; nav.style.scrollBehavior='';
   setupScrollSpy();
   requestAnimationFrame(()=>{ atualizarSetasCat(); atualizarSetasDest(); });

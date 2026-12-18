@@ -1730,13 +1730,15 @@ const ICONES_CAT={
   combo:'<path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/>',
   estrela:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
   prato:'<path d="M3 17.5h18"/><path d="M4.5 17.5a7.5 7.5 0 0 1 15 0"/><path d="M12 10V7.5M10.5 7.5h3"/>',
-  calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01"/>'
+  calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01"/>',
+  porcao:'<rect x="4" y="9.5" width="16" height="10" rx="2"/><path d="M4 9.5c0-2.5 3.6-4.5 8-4.5s8 2 8 4.5"/><path d="M8 9.5V7M16 9.5V7"/><path d="M4 13.5h16"/>'
 };
 function svgIcone(k){ return `<svg class="ico" viewBox="0 0 24 24">${ICONES_CAT[k]||ICONES_CAT.prato}</svg>`; }
 function iconeCategoria(cat){
   const t=normNome(cat);
+  if(/porcoes|porcao/.test(t))return 'porcao'; // checa antes de "suino" pra "Porções" não bater na regra de "porco"
   if(/frango|ave\b/.test(t))return 'frango';
-  if(/suin|porco|lombo/.test(t))return 'suino';
+  if(/suin|\bporco\b|lombo/.test(t))return 'suino';
   if(/peix|pescad|camar|fruto/.test(t))return 'peixe';
   if(/massa|macarr|lasanha/.test(t))return 'massa';
   if(/carne|bovin|boi/.test(t))return 'carne';

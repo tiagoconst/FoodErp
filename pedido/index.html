@@ -488,8 +488,10 @@ h1,h2,h3{font-family:var(--serif)}
 .destaque-h .tit,.cat-h{display:flex;align-items:center;gap:14px}
 .destaque-h .tit .ico,.cat-h .ico{font-size:34px;color:var(--terra);stroke-width:1.4}
 .cat-h .ico{font-size:30px}
+.cat-h{flex-wrap:wrap;row-gap:4px}
 .cat-h-txt{position:relative;display:inline-block;padding-bottom:9px}
 .cat-h-txt svg{position:absolute;left:0;bottom:0;width:100%;height:10px}
+.cat-h-tag{font-family:var(--font-menu);font-weight:400;font-size:14px;color:var(--muted)}
 .dest-arrows{display:flex;gap:12px}
 .dest-arrows button{width:42px;height:42px;border-radius:50%;border:none;background:#EFE5D8;color:var(--terra-dark);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;transition:background .15s,color .15s}
 .dest-arrows button .ico{stroke-width:2}
@@ -1928,9 +1930,9 @@ function renderCardapio(){
   const categoriasHtml=categorias.map(cat=>{
     const itens=porCategoria[cat].map(it=>cardHtml(it)).join('');
     const tagline=taglineCategoria(cat);
-    const taglineHtml=tagline?`<p class="subtle" style="font-family:var(--font-menu);font-size:13.5px;color:var(--muted);margin:-6px 0 16px">${esc(tagline)}</p>`:'';
+    const taglineHtml=tagline?`<span class="cat-h-tag">${esc(tagline)}</span>`:'';
     const risco='<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3,11 C80,2 200,0 297,8" fill="none" stroke="#E3A282" stroke-width="2.6" stroke-linecap="round"/></svg>';
-    return `<h2 class="cat-h" id="cat-${slug(cat)}">${svgIcone(iconeCategoria(cat))}<span class="cat-h-txt">${esc(capitalizar(cat))}${risco}</span></h2>${taglineHtml}<div class="pgrid">${itens}</div>`;
+    return `<h2 class="cat-h" id="cat-${slug(cat)}">${svgIcone(iconeCategoria(cat))}<span class="cat-h-txt">${esc(capitalizar(cat))}${risco}</span>${taglineHtml}</h2><div class="pgrid">${itens}</div>`;
   }).join('');
   $('#cardapio').innerHTML=destaquesHtml+categoriasHtml;
   const track=$('#dest-track');

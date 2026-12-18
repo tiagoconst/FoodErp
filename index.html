@@ -2044,6 +2044,55 @@ function removerStatusPersonalizado(id){
 let pedidoDetalheId=null;
 let filtroStatusPedido='';
 let filtroBuscaPedido='';
+let pedidosSelecionados=new Set();
+function toggleSelecaoPedido(id){
+  if(pedidosSelecionados.has(id))pedidosSelecionados.delete(id); else pedidosSelecionados.add(id);
+  render();
+}
+function toggleSelecionarTodosPedidosVisiveis(ids,marcar){
+  if(marcar)ids.forEach(id=>pedidosSelecionados.add(id));
+  else ids.forEach(id=>pedidosSelecionados.delete(id));
+  render();
+}
+// Confirma em massa: só mexe nos selecionados que ainda estão com status "Pedido" (os outros são
+// ignorados, avisando quantos). Junta o aviso de estoque insuficiente numa confirmação só, em vez
+// de perguntar pedido a pedido.
+function bulkConfirmarPedidos(){
+  const ids=[...pedidosSelecionados];
+  const alvos=ids.map(id=>S.pedidos.find(p=>p.id===id)).filter(p=>p&&p.status==='pedido');
+  if(!alvos.length){ toast('Nenhum dos selecionados está com status "Pedido".',true); return; }
+  const foraDoEscopo=ids.length-alvos.length;
+  const comFalta=alvos.filter(p=>p.itens.some(l=>temFuncao(itemById(l.item_id),'estocavel')&&disponivel(l.item_id)<l.quantidade));
+  if(comFalta.length&&!confirm(`${comFalta.length} dos pedidos selecionados têm estoque insuficiente (saldo − reservas). Confirmar mesmo assim?`))return;
+  alvos.forEach(p=>{
+    const antigo=statusInfo(p.status).label;
+    p.status='confirmado';
+    registrarEvento('PEDIDO_STATUS_ALTERADO',`${p.cliente||p.id}: status "${antigo}" → "${statusInfo('confirmado').label}" (confirmação em massa)`,p.id);
+  });
+  scheduleSave(); pedidosSelecionados.clear(); render();
+  toast(`${alvos.length} pedido(s) confirmado(s).${foraDoEscopo?` ${foraDoEscopo} ignorado(s) por já não estar em "Pedido".`:''}`);
+}
+// Entrega em massa: sempre entrega o total pendente de cada pedido selecionado (sem tela de
+// entrega parcial) e nunca pergunta forma de pagamento — vira "Entregue Ag. Pagamento" (ou
+// "Entrega Parcial" se faltar estoque de algum item). Pagamento continua sendo tratado depois,
+// individualmente, em "Marcar como pago" ou "Finalizar".
+function bulkEntregarPedidos(){
+  const ids=[...pedidosSelecionados];
+  const elegiveisStatus=['confirmado','em_producao','disponivel','entrega_parcial'];
+  const alvos=ids.map(id=>S.pedidos.find(p=>p.id===id)).filter(p=>p&&elegiveisStatus.includes(p.status)&&p.itens.some(l=>qtdPendente(l)>0));
+  if(!alvos.length){ toast('Nenhum dos selecionados tem itens pendentes de entrega nesse status.',true); return; }
+  const foraDoEscopo=ids.length-alvos.length;
+  const pedidosComFalta=new Set();
+  alvos.forEach(p=>p.itens.forEach(l=>{ if(qtdPendente(l)>0&&temFuncao(itemById(l.item_id),'estocavel')&&saldo(l.item_id)<qtdPendente(l))pedidosComFalta.add(p.id); }));
+  if(pedidosComFalta.size&&!confirm(`${pedidosComFalta.size} dos pedidos selecionados têm estoque insuficiente pra entrega completa. Entregar mesmo assim (saldo pode ficar negativo)?`))return;
+  if(!confirm(`Marcar ${alvos.length} pedido(s) como "Entregue Ag. Pagamento"? Isso baixa o estoque de todos os itens pendentes. Pagamento não é perguntado aqui — trate depois, individualmente.`))return;
+  alvos.forEach(p=>{
+    const qtds=p.itens.map(l=>qtdPendente(l));
+    executarEntrega(p.id,qtds,null,null,false,true);
+  });
+  pedidosSelecionados.clear(); scheduleSave(); render();
+  toast(`${alvos.length} pedido(s) marcado(s) como entregue.${foraDoEscopo?` ${foraDoEscopo} ignorado(s) por status/itens incompatíveis.`:''}`);
+}
 VIEWS.pedidos=function(){
   garantirFormasPadrao();
   // "rascunho" = pedido do site criado ao ir pro Mercado Pago, mas cujo pagamento nunca foi
@@ -2070,11 +2119,15 @@ VIEWS.pedidos=function(){
         const r=rankStatus(a.status)-rankStatus(b.status); if(r!==0)return r;
         return (b.criado_em||b.data_pedido||'').localeCompare(a.criado_em||a.data_pedido||'');
       });
+  const idsVisiveis=lista.map(p=>p.id);
+  const todosVisiveisSelecionados=idsVisiveis.length>0&&idsVisiveis.every(id=>pedidosSelecionados.has(id));
   const rows=lista.map(p=>{
     const st=statusInfo(p.status);
     const cli=p.cliente_id&&clienteById(p.cliente_id)?clienteById(p.cliente_id):null;
     const nItens=(p.itens||[]).reduce((a,l)=>a+l.quantidade,0);
+    const sel=pedidosSelecionados.has(p.id);
     return `<tr style="cursor:pointer" onclick="pedidoDetalheId='${p.id}';nav('pedido-detalhe','pedidos')">
+      <td onclick="event.stopPropagation()"><input type="checkbox" ${sel?'checked':''} onclick="event.stopPropagation();toggleSelecaoPedido('${p.id}')"></td>
       <td><b>${p.numero?'#'+p.numero:'—'}</b><div class="mono-id">${p.id}</div></td>
       <td class="subtle">${dBR(p.data_pedido)}${p.data_entrega?' → '+dBR(p.data_entrega):''}</td>
       <td><b>${esc(cli?nomeProprio(cli.nome):nomeProprio(p.cliente||'Cliente avulso'))}</b></td>
@@ -2082,12 +2135,20 @@ VIEWS.pedidos=function(){
       <td class="r num"><b>${money(p.valor_total)}</b></td>
       <td><span class="tag ${st.tag}">${st.label}</span>${pedidoPago(p)?' 💰':''}</td>
       <td class="r" onclick="event.stopPropagation()"><button class="btn sm ghost" title="Ver recibo" onclick="modalRecibo('${p.id}')">🧾</button> <button class="btn sm ghost" title="Imprimir etiquetas" onclick="imprimirEtiquetas('${p.id}')">🏷️</button> <button class="btn sm ghost" title="Duplicar pedido (novo pedido com os mesmos itens)" onclick="duplicarPedido('${p.id}')">📑</button></td></tr>`;
-  }).join('')||`<tr><td colspan="7"><div class="empty"><b>Nenhum pedido${filtroStatusPedido?' com esse status':''}</b>Fluxo: Pedido → Confirmado (reserva estoque) → Em produção → Disponível → Entregue (baixa estoque, define pagamento). Os valores são fotografados no momento da venda.</div></td></tr>`;
-  const statusChips=`<button class="cat-chip ${!filtroStatusPedido?'active':''}" style="${!filtroStatusPedido?'background:var(--primary)':''}" onclick="filtroStatusPedido='';render()">Todos (${pedidosReais.length})</button>`+
+  }).join('')||`<tr><td colspan="8"><div class="empty"><b>Nenhum pedido${filtroStatusPedido?' com esse status':''}</b>Fluxo: Pedido → Confirmado (reserva estoque) → Em produção → Disponível → Entregue (baixa estoque, define pagamento). Os valores são fotografados no momento da venda.</div></td></tr>`;
+  const statusChips=`<button class="cat-chip ${!filtroStatusPedido?'active':''}" style="${!filtroStatusPedido?'background:var(--primary)':''}" onclick="filtroStatusPedido='';pedidosSelecionados.clear();render()">Todos (${pedidosReais.length})</button>`+
     statusDisponiveis().map(s=>{
       const n=pedidosReais.filter(p=>p.status===s.id).length;
-      return `<button class="cat-chip ${filtroStatusPedido===s.id?'active':''}" style="${filtroStatusPedido===s.id?'background:var(--primary)':''}" onclick='filtroStatusPedido=${JSON.stringify(s.id)};render()'>${esc(s.nome)} (${n})</button>`;
+      return `<button class="cat-chip ${filtroStatusPedido===s.id?'active':''}" style="${filtroStatusPedido===s.id?'background:var(--primary)':''}" onclick='filtroStatusPedido=${JSON.stringify(s.id)};pedidosSelecionados.clear();render()'>${esc(s.nome)} (${n})</button>`;
     }).join('');
+  const countSel=pedidosSelecionados.size;
+  const barraSelecao=countSel?`<div class="card section-gap" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px">
+    <b>${countSel} selecionado(s)</b>
+    <button class="btn sm" onclick="pedidosSelecionados.clear();render()">Limpar seleção</button>
+    <span style="flex:1"></span>
+    <button class="btn sm primary" onclick="bulkConfirmarPedidos()">✅ Confirmar selecionados</button>
+    <button class="btn sm primary" onclick="bulkEntregarPedidos()">📦 Marcar como Entregue (Ag. Pagamento)</button>
+  </div>`:'';
 
   // ---------- versão mobile: lista agrupada por dia, tipo Kyte ----------
   const listaMobile=pedidosFiltrados.slice().sort((a,b)=>(b.criado_em||b.data_pedido||'').localeCompare(a.criado_em||a.data_pedido||''));
@@ -2111,7 +2172,7 @@ VIEWS.pedidos=function(){
     }).join('');
     return `<div class="ped-day"><div class="ped-day-h">${dBR(g.data)}</div><div class="ped-day-sub subtle">${g.itens.length} pedido(s) · ${money(totalDia)}</div>${cards}</div>`;
   }).join('')||`<div class="card"><div class="empty"><b>Nenhum pedido${filtroStatusPedido||filtroBuscaPedido?' com esse filtro':''}</b></div></div>`;
-  const statusSelectMobile=`<select class="status-pill-select" onchange="filtroStatusPedido=this.value;render()">
+  const statusSelectMobile=`<select class="status-pill-select" onchange="filtroStatusPedido=this.value;pedidosSelecionados.clear();render()">
     <option value="" ${!filtroStatusPedido?'selected':''}>Todos os status (${pedidosReais.length})</option>
     ${statusDisponiveis().map(s=>{ const n=pedidosReais.filter(p=>p.status===s.id).length;
       return `<option value="${s.id}" ${filtroStatusPedido===s.id?'selected':''}>${esc(s.nome)} (${n})</option>`; }).join('')}
@@ -2126,7 +2187,8 @@ VIEWS.pedidos=function(){
   `<input class="search" id="busca-pedidos" style="width:100%;margin-top:16px" placeholder="Item, cliente ou código" value="${esc(filtroBuscaPedido)}" oninput="filtroBuscaPedido=this.value;render();refocarBusca('busca-pedidos')">
   <div class="only-mobile" style="margin-top:12px">${statusSelectMobile}</div>
   <div class="only-desktop"><div class="cat-chips">${statusChips}</div>
-    <div class="card"><table><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th class="r">Itens</th><th class="r">Valor</th><th>Status</th><th class="r">Recibo</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${barraSelecao}
+    <div class="card"><table><thead><tr><th style="width:34px"><input type="checkbox" ${todosVisiveisSelecionados?'checked':''} onclick='toggleSelecionarTodosPedidosVisiveis(${JSON.stringify(idsVisiveis)},this.checked)' title="Selecionar todos os pedidos visíveis nesse filtro"></th><th>Nº</th><th>Data</th><th>Cliente</th><th class="r">Itens</th><th class="r">Valor</th><th>Status</th><th class="r">Recibo</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>
   <div class="only-mobile ped-total-bar"><b>Total em pedidos</b><span class="num">${money(totalGeral)} em ${pedidosFiltrados.length} pedido(s)</span></div>
   <div class="only-mobile">${mobileHtml}</div>`;
@@ -2783,10 +2845,10 @@ function executarEntregaUI(id,cobrarPagamento){
   closeModal();
   executarEntrega(id,qtds,modo,formaId,cobrarPagamento);
 }
-function executarEntrega(id,qtds,modo,formaId,cobrarPagamento){
+function executarEntrega(id,qtds,modo,formaId,cobrarPagamento,silencioso){
   const p=S.pedidos.find(x=>x.id===id); if(!p)return;
   const faltam=p.itens.filter((l,k)=>qtds[k]>0&&temFuncao(itemById(l.item_id),'estocavel')&&saldo(l.item_id)<qtds[k]);
-  if(faltam.length&&!confirm('Estoque insuficiente para: '+faltam.map(l=>nomeItem(l.item_id)).join(', ')+'. Entregar mesmo assim? O saldo ficará negativo.'))return;
+  if(faltam.length&&!silencioso&&!confirm('Estoque insuficiente para: '+faltam.map(l=>nomeItem(l.item_id)).join(', ')+'. Entregar mesmo assim? O saldo ficará negativo.'))return;
   const jaPago=pedidoPago(p);
   if(!p.data_entrega)p.data_entrega=hoje();
   p.itens.forEach((l,k)=>{
@@ -2807,7 +2869,7 @@ function executarEntrega(id,qtds,modo,formaId,cobrarPagamento){
   if(!completo){
     p.status='entrega_parcial';
     registrarEvento('PEDIDO_ENTREGUE',`${p.cliente||id} · entrega parcial registrada`,id);
-    scheduleSave(); render(); toast('Entrega parcial registrada. Falta entregar o restante depois.');
+    scheduleSave(); if(!silencioso){ render(); toast('Entrega parcial registrada. Falta entregar o restante depois.'); }
     return;
   }
   if(!cobrarPagamento){
@@ -2815,7 +2877,7 @@ function executarEntrega(id,qtds,modo,formaId,cobrarPagamento){
     // explicitamente em "Finalizado" ou ao marcar como pago.
     p.status='entregue';
     registrarEvento('PEDIDO_ENTREGUE',`${p.cliente||id} · entrega completa registrada, aguardando pagamento`,id);
-    scheduleSave(); render(); toast('Pedido entregue. Aguardando pagamento.');
+    scheduleSave(); if(!silencioso){ render(); toast('Pedido entregue. Aguardando pagamento.'); }
     return;
   }
   if(jaPago){

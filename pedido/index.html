@@ -460,7 +460,9 @@ h1,h2,h3{font-family:var(--serif)}
 .catbar-in{position:relative;max-width:1536px;margin:0 auto;padding:0 clamp(14px,4.6vw,70px)}
 .catnav{position:static;display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;padding:18px 0 16px;background:transparent;border:none;justify-content:flex-start;max-width:none;margin:0;scrollbar-width:none}
 .catnav::-webkit-scrollbar{display:none}
-.catpill{flex:1 0 auto;min-width:132px;height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:0 20px;border-radius:11px;border:none;background:var(--tile);color:#2B2218;font-family:var(--sans);font-size:17px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.catpill{position:relative;flex:1 0 auto;min-width:132px;height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:0 20px;border-radius:11px;border:none;background:var(--tile);color:#2B2218;font-family:var(--sans);font-size:17px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.cat-badge{position:absolute;top:-8px;right:8px;background:#E3A282;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:2.5px 8px;border-radius:999px;box-shadow:0 2px 6px rgba(60,40,20,.25);pointer-events:none}
+.catbar.stuck .cat-badge{top:-6px;right:4px}
 .catpill .ico{font-size:30px;color:var(--terra);stroke-width:1.35;transition:color .15s}
 .catpill:hover{background:var(--tile-h)}
 .catpill.active{background:var(--olive-grad);color:#fff;box-shadow:0 6px 14px rgba(74,84,39,.3)}
@@ -1035,6 +1037,11 @@ const LOJA_NOME='Sabores da Ana';
    dá um git push. Os combos ficam com preço fechado validado no banco (erp_criar_pedido_publico),
    então mesmo com o site fora do ar o pedido nunca sai com preço errado. */
 const BLACK_FRIDAY_ATIVO=false;
+
+/* ===== Destaque de categoria nova (temporário) =====
+   Mostra uma etiqueta "Novo" na pill da categoria, pra chamar atenção pra um lançamento recente.
+   Pra tirar o destaque depois que não for mais novidade: esvazia a lista (deixa []) e dá git push. */
+const CATEGORIAS_NOVAS=['porcoes']; // nomes já sem acento (comparados via normNome)
 const COMBOS_BF=[
   {tipo:'10',unidades:10,carne:5,frango:5,preco:160},
   {tipo:'15',unidades:15,carne:7,frango:8,preco:225},
@@ -1887,9 +1894,10 @@ function renderCardapio(){
   const labelDestaque=BLACK_FRIDAY_ATIVO?'Combos Black Friday':'Queridinhos';
   const primeira=temDestaque?'queridinhos':(categorias[0]?slug(categorias[0]):'');
   const ativa=ativaAnt&&(ativaAnt==='queridinhos'?temDestaque:categorias.some(c=>slug(c)===ativaAnt))?ativaAnt:primeira;
-  const pill=(id,ico,label)=>`<button class="catpill${id===ativa?' active':''}" data-cat="${id}" onclick="irParaCategoria('${id}')">${ico}${esc(label)}</button>`;
+  const ehCategoriaNova=cat=>CATEGORIAS_NOVAS.includes(normNome(cat));
+  const pill=(id,ico,label,nova)=>`<button class="catpill${id===ativa?' active':''}" data-cat="${id}" onclick="irParaCategoria('${id}')">${nova?'<span class="cat-badge">Novo</span>':''}${ico}${esc(label)}</button>`;
   $('#catnav').innerHTML=(temDestaque?pill('queridinhos',svgIcone('heart'),labelDestaque):'')
-    +categorias.map(cat=>pill(slug(cat),svgIcone(iconeCategoria(cat)),capitalizar(cat))).join('');
+    +categorias.map(cat=>pill(slug(cat),svgIcone(iconeCategoria(cat)),capitalizar(cat),ehCategoriaNova(cat))).join('');
   const dd=$('#dd-cardapio-menu');
   if(dd)dd.innerHTML=categorias.map(cat=>`<a onclick="irParaCategoria('${slug(cat)}')">${svgIcone(iconeCategoria(cat))}${esc(capitalizar(cat))}</a>`).join('');
   _cardBgCounter=0;

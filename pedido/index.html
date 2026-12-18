@@ -1041,7 +1041,7 @@ const BLACK_FRIDAY_ATIVO=false;
 /* ===== Destaque de categoria nova (temporário) =====
    Mostra uma etiqueta "Novo" na pill da categoria, pra chamar atenção pra um lançamento recente.
    Pra tirar o destaque depois que não for mais novidade: esvazia a lista (deixa []) e dá git push. */
-const CATEGORIAS_NOVAS=['porcoes']; // nomes já sem acento (comparados via normNome)
+const CATEGORIAS_NOVAS=['porcoes','lanches']; // nomes já sem acento (comparados via normNome)
 const COMBOS_BF=[
   {tipo:'10',unidades:10,carne:5,frango:5,preco:160},
   {tipo:'15',unidades:15,carne:7,frango:8,preco:225},
@@ -1738,12 +1738,14 @@ const ICONES_CAT={
   estrela:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
   prato:'<path d="M3 17.5h18"/><path d="M4.5 17.5a7.5 7.5 0 0 1 15 0"/><path d="M12 10V7.5M10.5 7.5h3"/>',
   calendario:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01"/>',
-  porcao:'<rect x="4" y="9.5" width="16" height="10" rx="2"/><path d="M4 9.5c0-2.5 3.6-4.5 8-4.5s8 2 8 4.5"/><path d="M8 9.5V7M16 9.5V7"/><path d="M4 13.5h16"/>'
+  porcao:'<rect x="4" y="9.5" width="16" height="10" rx="2"/><path d="M4 9.5c0-2.5 3.6-4.5 8-4.5s8 2 8 4.5"/><path d="M8 9.5V7M16 9.5V7"/><path d="M4 13.5h16"/>',
+  lanche:'<path d="M3.5 10.8c3-5 14-5 17 0"/><path d="M3 10.8h18l-1.1 3a2 2 0 0 1-1.9 1.3H6a2 2 0 0 1-1.9-1.3z"/><path d="M4.3 15.1 5.6 18a2 2 0 0 0 1.8 1.1h9.2A2 2 0 0 0 18.4 18l1.3-2.9"/><path d="M7 11.3h10"/>'
 };
 function svgIcone(k){ return `<svg class="ico" viewBox="0 0 24 24">${ICONES_CAT[k]||ICONES_CAT.prato}</svg>`; }
 function iconeCategoria(cat){
   const t=normNome(cat);
   if(/porcoes|porcao/.test(t))return 'porcao'; // checa antes de "suino" pra "Porções" não bater na regra de "porco"
+  if(/lanche/.test(t))return 'lanche';
   if(/frango|ave\b/.test(t))return 'frango';
   if(/suin|\bporco\b|lombo/.test(t))return 'suino';
   if(/peix|pescad|camar|fruto/.test(t))return 'peixe';

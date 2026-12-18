@@ -212,7 +212,7 @@ function telasRoteiro(c){
   return t;
 }
 function telasCarta(d){
-  if(d.carta.telas)return telasRoteiro(d.carta);
+  if(d.carta.telas){const t=telasRoteiro(d.carta),g=d.carta.presente;if(g)t.push({cor:'tomate',presente:true,cupom:d.cupom,titulo:esc(new Date()<new Date('2026-12-26T00:00:00-03:00')?g.titulo:g.depois),texto:esc(g.texto)});return t}
   const c=d.carta,seguir=t=>`<button class="seguir" data-ir="1">${t}</button>`,total=d.marmitas+Number(c.plano||0);
   return[{cor:'oliva',c:0,livre:true,h:`<p class="marca">Sabores da Ana</p><h1>${esc(c.nome)},</h1><h2 style="margin-top:12px">${esc(c.abertura)}</h2>${seguir('Abrir com carinho')}`},
     {cor:'laranja',c:5,livre:true,escada:true,h:`<h2>${esc(c.mesa[0])}</h2>${numero(total)}<h2>${esc(c.mesa[1])}</h2><p>${esc(c.mesa[2])}</p>${seguir('Continuar')}`},

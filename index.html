@@ -1165,6 +1165,11 @@ function definirOrdemQueridinho(id,val){
   i.destaque_ordem=val===''?null:(parseInt(val)||0);
   scheduleSave();
 }
+function definirTagQuerid(id,val){
+  const i=itemById(id); if(!i)return;
+  i.destaque_tag=val.trim()===''?null:val.trim();
+  scheduleSave();
+}
 
 /* ================= COMPOSIÇÕES (pré-preparos e itens intermediários) & PRODUTOS (vendáveis) ================= */
 function composicoesDeTodas(paiId){ return S.composicoes.filter(c=>c.item_pai_id===paiId); }
@@ -5346,14 +5351,15 @@ VIEWS.dados=function(){
       <td><input type="checkbox" ${i.destaque_manual?'checked':''} onchange="toggleQueridinho('${i.id}')"></td>
       <td><b>${esc(i.nome)}</b></td>
       <td class="subtle">${esc(i.categoria||'')}</td>
+      <td><input type="text" style="width:140px" value="${esc(i.destaque_tag||'')}" placeholder="Ex: Queridinho" maxlength="24" ${i.destaque_manual?'':'disabled'} onchange="definirTagQuerid('${i.id}',this.value)"></td>
       <td class="r"><input type="number" style="width:64px" value="${i.destaque_ordem??''}" placeholder="—" ${i.destaque_manual?'':'disabled'} onchange="definirOrdemQueridinho('${i.id}',this.value)"></td>
     </tr>`).join('')
-    ||`<tr><td colspan="4"><div class="empty"><b>Nenhum item vendável cadastrado ainda.</b></div></td></tr>`;
+    ||`<tr><td colspan="5"><div class="empty"><b>Nenhum item vendável cadastrado ainda.</b></div></td></tr>`;
   const queridinhosCard=`<div class="card acc" style="grid-column:1/-1"><div class="card-h" onclick="this.closest('.card').classList.toggle('open')"><h3>⭐ Queridinhos do site</h3>
       <span class="tag mut">escolha manualmente os itens em destaque no topo do cardápio</span></div>
     <div class="card-b">
-      <p class="subtle" style="margin-bottom:12px">Marque os itens que devem aparecer na seção "Queridinhos" do site de pedidos. O número na coluna Ordem define a posição (menor número aparece primeiro; deixe em branco pra não se importar com a ordem). Se nenhum item estiver marcado, o site volta a mostrar os mais vendidos automaticamente.</p>
-      <table><thead><tr><th></th><th>Item</th><th>Categoria</th><th class="r">Ordem</th></tr></thead><tbody>${queridinhosListaHtml}</tbody></table>
+      <p class="subtle" style="margin-bottom:12px">Marque os itens que devem aparecer na seção "Queridinhos" do site de pedidos. Na coluna Etiqueta você escolhe o texto da tag (ex: "Queridinho", "Mais pedido", "Promoção") — deixe em branco pra usar o padrão automático. O número na coluna Ordem define a posição (menor número aparece primeiro; deixe em branco pra não se importar com a ordem). Se nenhum item estiver marcado, o site volta a mostrar os mais vendidos automaticamente.</p>
+      <table><thead><tr><th></th><th>Item</th><th>Categoria</th><th>Etiqueta</th><th class="r">Ordem</th></tr></thead><tbody>${queridinhosListaHtml}</tbody></table>
     </div></div>`;
   const imgAvulsaCard=`<div class="card acc" style="grid-column:1/-1"><div class="card-h" onclick="this.closest('.card').classList.toggle('open')"><h3>🖼️ Central de imagens</h3>
       <span class="tag mut">pra banners, botões e outras imagens avulsas do site de pedidos</span></div>
